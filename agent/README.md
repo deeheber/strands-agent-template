@@ -4,7 +4,7 @@ To run the agent locally, follow the [quick start](../README.md#quick-start).
 
 ## Configuration
 
-To change the model or log level, copy `.env.example` to `.env` in this directory, edit it, and run:
+To change the model or log level, copy `.env.example` to `.env` in `agent/`, edit it, and run from there:
 
 ```bash
 uv run --env-file .env python src/agentcore_app.py
