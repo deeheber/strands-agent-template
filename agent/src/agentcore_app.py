@@ -10,7 +10,7 @@ from strands.vended_tools import python_repl
 
 from tools import letter_counter, unit_converter
 
-DEFAULT_MODEL_ID = "us.anthropic.claude-sonnet-5-5"
+DEFAULT_MODEL_ID = "us.anthropic.claude-sonnet-5-6"
 log_level = logging.getLevelNamesMapping().get(
     os.getenv("LOG_LEVEL", "INFO").strip().upper(), logging.INFO
 )
