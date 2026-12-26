@@ -12,7 +12,7 @@ import pytest
 from strands.agent.agent_result import AgentResult
 from strands.telemetry.metrics import EventLoopMetrics
 
-from src.agentcore_app import DEFAULT_MODEL_ID, get_agent, get_model_id, invoke
+from src.agentcore_app import DEFAULT_MODEL_ID, get_agent, invoke
 
 
 def test_agent_has_tools() -> None:
@@ -24,11 +24,19 @@ def test_agent_has_tools() -> None:
     assert "letter_counter" in tool_names
 
 
-def test_get_model_id_fallback() -> None:
-    """Test get_model_id returns the default when environment variable is not set."""
-    with patch.dict(os.environ, {}, clear=True):
-        model_id = get_model_id()
-        assert model_id == DEFAULT_MODEL_ID
+@pytest.mark.parametrize(
+    "configured,expected",
+    [(None, DEFAULT_MODEL_ID), ("   ", DEFAULT_MODEL_ID), (" test-model-id ", "test-model-id")],
+)
+def test_agent_uses_configured_or_default_model(
+    monkeypatch: pytest.MonkeyPatch, configured: str | None, expected: str
+) -> None:
+    if configured is None:
+        monkeypatch.delenv("BEDROCK_MODEL_ID", raising=False)
+    else:
+        monkeypatch.setenv("BEDROCK_MODEL_ID", configured)
+
+    assert get_agent().model.get_config()["model_id"] == expected
 
 
 def test_python_repl_executes_through_registered_tool() -> None:

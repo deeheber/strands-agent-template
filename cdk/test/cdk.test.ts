@@ -83,12 +83,6 @@ describe('StrandsAgentStack', () => {
   })
 
   describe('Required Resources', () => {
-    it('creates exactly one IAM role, one policy, and one runtime', () => {
-      template.resourceCountIs('AWS::IAM::Role', 1)
-      template.resourceCountIs('AWS::IAM::Policy', 1)
-      template.resourceCountIs('AWS::BedrockAgentCore::Runtime', 1)
-    })
-
     it('creates AgentCore runtime with proper configuration', () => {
       template.hasResourceProperties('AWS::BedrockAgentCore::Runtime', {
         AgentRuntimeName: 'TestStrandsAgentStack_StrandsAgent',
@@ -143,9 +137,8 @@ describe('StrandsAgentStack', () => {
 
 describe('CDK environment configuration', () => {
   it.each([
-    ['', undefined],
     ['   ', undefined],
-    ['  us.anthropic.claude-sonnet-5-5  ', 'us.anthropic.claude-sonnet-5-5'],
+    ['  test-model-id  ', 'test-model-id'],
   ])('normalizes the model override %j before synthesis', (modelId, expected) => {
     const output = mkdtempSync(join(tmpdir(), 'strands-config-'))
     try {

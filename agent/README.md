@@ -1,37 +1,16 @@
 # Strands Agent
 
-Python 3.15 agent with unit-converter, Python REPL, and letter-counter tools. Local runs call Bedrock using your AWS credentials.
-
-## Run Locally
-
-With uv 0.13.7 installed, run from this directory:
-
-```bash
-export AWS_REGION=us-west-2
-export AWS_DEFAULT_REGION=us-west-2
-uv sync --locked
-uv run python src/agentcore_app.py
-```
-
-In another terminal:
-
-```bash
-curl -sS http://localhost:8080/invocations \
-  -H 'Content-Type: application/json' \
-  -d '{"prompt":"Use unit_converter to convert 100 c to f."}'
-```
-
-Expect `status: "success"` and 212 in the response.
+To run the agent locally, follow the [quick start](../README.md#quick-start).
 
 ## Configuration
 
-Optionally copy `.env.example` to `.env`, edit the model or local log level, and run:
+To change the model or log level, copy `.env.example` to `.env` in `agent/`, edit it, and run from there:
 
 ```bash
 uv run --env-file .env python src/agentcore_app.py
 ```
 
-CDK reads this same file. See [deployment configuration](../DEPLOYMENT.md#configuration) for defaults and precedence.
+Without `--env-file`, local runs ignore `.env`. CDK deployments pick up its model setting automatically; see [deployment configuration](../DEPLOYMENT.md#configuration).
 
 ## Adding Tools
 
@@ -57,11 +36,4 @@ Ask `Use python_repl to print 42 * 137.` and expect 5754.
 
 ## Development
 
-```bash
-uv run --locked pytest
-uv run --locked mypy src/
-uv run --locked ruff check .
-uv run --locked ruff format --check .
-```
-
-`./quality-check.sh` applies lint fixes and formatting. See [DEPLOYMENT.md](../DEPLOYMENT.md) to deploy.
+See the [development checks](../CONTRIBUTING.md#checks).
