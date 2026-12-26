@@ -16,7 +16,7 @@ These files set the required versions and the default model:
 | --- | --- |
 | Python | [`agent/.python-version`](agent/.python-version) |
 | uv | `required-version` in [`agent/pyproject.toml`](agent/pyproject.toml) |
-| Node.js | [`.nvmrc`](.nvmrc) |
+| Node.js | [`cdk/.nvmrc`](cdk/.nvmrc) |
 | Default model | `DEFAULT_MODEL_ID` in [`agent/src/agentcore_app.py`](agent/src/agentcore_app.py) |
 
 ### AWS Region
