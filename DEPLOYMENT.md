@@ -2,11 +2,24 @@
 
 ## Prerequisites
 
-- Python 3.15.2, [uv](https://docs.astral.sh/uv/) 0.13.7, Node.js 24.22.1, and AWS CLI v2.
+- Python, [uv](https://docs.astral.sh/uv/), and Node.js at the [required versions](#versions), and AWS CLI v2.
 - Docker running and able to build `linux/arm64` images.
 - AWS credentials for CDK deployment and permission to invoke the deployed runtime.
 - Access to the selected Bedrock model. Follow the [Bedrock model access instructions](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html), including any first-use requirements for Anthropic models.
 - Enable [CloudWatch Transaction Search](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability-configure.html) in the deployment account and region for unified trace storage.
+
+### Versions
+
+These files set the required versions and the default model:
+
+| Tool or setting | Set in |
+| --- | --- |
+| Python | [`agent/.python-version`](agent/.python-version) |
+| uv | `required-version` in [`agent/pyproject.toml`](agent/pyproject.toml) |
+| Node.js | [`.nvmrc`](.nvmrc) |
+| Default model | `DEFAULT_MODEL_ID` in [`agent/src/agentcore_app.py`](agent/src/agentcore_app.py) |
+
+### AWS Region
 
 These examples use `us-west-2`. Check [AgentCore region availability](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agentcore-regions.html) and model availability before choosing another region.
 
@@ -20,20 +33,13 @@ Check that the returned account is where you intend to deploy. Set `AWS_PROFILE`
 
 ## Configuration
 
-The default model is `us.anthropic.claude-sonnet-5-5`. To override it, copy `agent/.env.example` to `agent/.env` and set `BEDROCK_MODEL_ID` to a tool-capable Bedrock model ID.
+To override the [default model](#versions), copy `agent/.env.example` to `agent/.env` and set `BEDROCK_MODEL_ID` to a tool-capable Bedrock model ID.
 
-CDK reads `agent/.env` automatically. For local runs, load it explicitly:
-
-```bash
-# From the repository root
-cd agent
-uv sync --locked
-uv run --env-file .env python src/agentcore_app.py
-```
+CDK reads `agent/.env` automatically. Local runs need [`--env-file .env`](agent/README.md#configuration).
 
 Shell variables take precedence over the file. Empty or whitespace-only model values use the default. `LOG_LEVEL` configures local logging; the deployed runtime uses INFO.
 
-If updating an older fork, move model settings from `cdk/.env` into `agent/.env`. CDK no longer reads `cdk/.env`.
+CDK no longer reads `cdk/.env`. In older forks, move its model settings to `agent/.env`.
 
 ## Deploy
 
@@ -46,9 +52,7 @@ npx cdk bootstrap  # Once per AWS account/region
 npm run cdk:deploy
 ```
 
-CDK builds and uploads the container image, then creates or updates `StrandsAgentStack`. The stack contains the AgentCore runtime, its IAM role, and policy. Save the `RuntimeArn` and `RuntimeId` outputs.
-
-GitHub Actions run checks and synthesize without AWS credentials; deployments are manual.
+This creates or updates `StrandsAgentStack`. Save the `RuntimeArn` and `RuntimeId` outputs.
 
 ## Smoke Test
 
@@ -78,9 +82,7 @@ Check both `status` and the answer; HTTP success alone is not enough. You can al
 
 ## Logs and Troubleshooting
 
-See [OBSERVABILITY.md](OBSERVABILITY.md) for which stream to open and how to follow a request across logs and traces.
-
-Use the `RuntimeId` output to tail the runtime logs:
+To follow one request across logs and traces, see [OBSERVABILITY.md](OBSERVABILITY.md). To tail the logs, use the `RuntimeId` output:
 
 ```bash
 RUNTIME_ID="<RuntimeId output>"
@@ -92,11 +94,9 @@ aws logs tail "/aws/bedrock-agentcore/runtimes/${RUNTIME_ID}-DEFAULT" \
 - Access denied: check the active AWS identity, deployment permissions, and Bedrock model access.
 - `status: "error"`: inspect the runtime logs for the underlying exception.
 
-After deployment, invoke the agent and check for new traces in the runtime log group's `spans` stream, alongside its prompt/response logs. Historical traces remain in their original log group.
-
 ## Customize and Redeploy
 
-Replace the demo tools or agent configuration using the [agent guide](agent/README.md). Run the [development checks](CONTRIBUTING.md#checks), then repeat `npm run cdk:deploy` from `cdk/` and smoke-test again.
+After [changing the agent](agent/README.md#adding-tools), run the [development checks](CONTRIBUTING.md#checks), then repeat `npm run cdk:deploy` and the smoke test.
 
 ## Cleanup
 
