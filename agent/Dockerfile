@@ -1,7 +1,7 @@
-FROM public.ecr.aws/docker/library/python:3.15.2-slim
+FROM public.ecr.aws/docker/library/python:3.15.3-slim
 
 # TODO: multi-stage build to drop uv binaries from final image
-COPY --from=ghcr.io/astral-sh/uv:0.13.7 /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /bin/
 
 WORKDIR /app
 
